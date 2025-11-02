@@ -1,0 +1,140 @@
+### Environment
+# Используем окружение "dev" из requests.env.json
+# PyCharm: сверху файла появится выпадашка "dev"
+@host = {{host}}
+@jwt_token = {{jwt_token}}
+
+############################################################
+### 1. Регистрация нового пользователя
+### (один раз, чтобы создать обычного юзера)
+############################################################
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "first_name": "Алиса",
+  "last_name": "Кэрол",
+  "patronymic": "Льюисовна",
+  "email": "alice@wonderland.com",
+  "password": "123456",
+  "password_repeat": "123456"
+}
+
+############################################################
+### 2. Логин (admin@wonderland.com / 123456)
+### После выполнения этого блока PyCharm сохранит токен
+### в переменную {{jwt_token}} автоматически
+############################################################
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@wonderland.com",
+  "password": "123456"
+}
+
+> {% client.global.set("jwt_token", response.body.token); %}
+
+
+############################################################
+### 3. Проверить свой профиль (/me GET)
+### Доступно для любого активного залогиненного пользователя
+############################################################
+GET {{host}}/me
+Authorization: Bearer {{jwt_token}}
+Accept: application/json
+
+
+############################################################
+### 4. Обновить свой профиль (/me PATCH)
+### Меняем имя и/или email. Проверяем, что сохраняется.
+############################################################
+PATCH {{host}}/me
+Authorization: Bearer {{jwt_token}}
+Content-Type: application/json
+
+{
+  "first_name": "Виктория",
+  "email": "new_email@wonderland.com"
+}
+
+
+############################################################
+### 5. Мягкое удаление себя (/me/delete DELETE)
+### После этого пользователь станет is_active=false
+### и даже с тем же токеном будет получать 401
+############################################################
+DELETE {{host}}/me/delete
+Authorization: Bearer {{jwt_token}}
+
+
+############################################################
+### 6. Доступ к бизнес-объекту reports (GET /reports)
+### Требует permission "reports:read"
+### - analyst и admin должны иметь доступ
+### - обычный юзер без роли -> 403
+############################################################
+GET {{host}}/reports
+Authorization: Bearer {{jwt_token}}
+Accept: application/json
+
+
+############################################################
+### 7. Попытка обновить отчёт (POST /reports/{id}/update)
+### Требует permission "reports:update"
+### - у analyst по умолчанию права нет -> 403
+### - у admin есть -> 200
+############################################################
+POST {{host}}/reports/2/update
+Authorization: Bearer {{jwt_token}}
+Content-Type: application/json
+
+{
+  "new_title": "Прогноз на 4 квартал — обновлён"
+}
+
+
+############################################################
+### 8. Админка: список ролей и их прав (/admin/roles)
+### Требует permission "adminpanel:manage"
+### - только роль admin
+############################################################
+GET {{host}}/admin/roles
+Authorization: Bearer {{jwt_token}}
+Accept: application/json
+
+
+############################################################
+### 9. Админка: выдать роль пользователю
+### POST /admin/roles/{role_id}/grant
+### role_id:
+###   1 -> admin
+###   2 -> analyst
+###
+### Пример: назначим роли analyst пользователю с id=2
+############################################################
+POST {{host}}/admin/roles/2/grant
+Authorization: Bearer {{jwt_token}}
+Content-Type: application/json
+
+{
+  "user_id": 2
+}
+
+
+############################################################
+### 10. Админка: дать роли новое право
+### POST /admin/roles/{role_id}/add-permission
+### Body: { "permission": "reports:update" }
+### Этот эндпоинт добавляет permission роли через RolePermission.
+###
+### Пример: даём роли analyst право редактировать отчёты
+### (после этого analyst сможет делать POST /reports/{id}/update)
+############################################################
+POST {{host}}/admin/roles/2/add-permission
+Authorization: Bearer {{jwt_token}}
+Content-Type: application/json
+
+{
+  "permission": "reports:update"
+}

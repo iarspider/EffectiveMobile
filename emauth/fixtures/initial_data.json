@@ -1,0 +1,37 @@
+[
+  {"model": "emauth.action", "pk": 1, "fields": {"name": "read", "description": "Просмотр ресурса"}},
+  {"model": "emauth.action", "pk": 2, "fields": {"name": "update", "description": "Редактирование ресурса"}},
+  {"model": "emauth.action", "pk": 3, "fields": {"name": "manage", "description": "Администрирование"}},
+
+  {"model": "emauth.resource", "pk": 1, "fields": {"name": "reports", "description": "Бизнес-отчёты"}},
+  {"model": "emauth.resource", "pk": 2, "fields": {"name": "adminpanel", "description": "Панель администратора"}},
+
+  {"model": "emauth.permission", "pk": 1, "fields": {"resource": 1, "action": 1, "description": "Может просматривать отчёты"}},
+  {"model": "emauth.permission", "pk": 2, "fields": {"resource": 1, "action": 2, "description": "Может редактировать отчёты"}},
+  {"model": "emauth.permission", "pk": 3, "fields": {"resource": 2, "action": 3, "description": "Может управлять системой"}},
+
+  {"model": "emauth.role", "pk": 1, "fields": {"name": "admin", "description": "Системный администратор"}},
+  {"model": "emauth.role", "pk": 2, "fields": {"name": "analyst", "description": "Аналитик"}},
+
+  {
+    "model": "emauth.user",
+    "pk": 1,
+    "fields": {
+      "first_name": "Администратор",
+      "last_name": "Системы",
+      "patronymic": null,
+      "email": "admin@wonderland.com",
+      "password_hash": "bcrypt_sha256$$2b$12$7r9b2uxKpgbiYBnP3qZJ3u6cnLVZV3jV9FLmdZofgQyI=",
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+
+  {"model": "emauth.rolepermission", "pk": 1, "fields": {"role": 1, "permission": 1}},
+  {"model": "emauth.rolepermission", "pk": 2, "fields": {"role": 1, "permission": 2}},
+  {"model": "emauth.rolepermission", "pk": 3, "fields": {"role": 1, "permission": 3}},
+  {"model": "emauth.rolepermission", "pk": 4, "fields": {"role": 2, "permission": 1}},
+
+  {"model": "emauth.userrole", "pk": 1, "fields": {"user": 1, "role": 1}}
+]
